@@ -189,8 +189,11 @@ def main() -> int:
         run_traffic(traffic, 5, "Phase 4: traffic flows on the restored active database")
     finally:
         traffic.stop()
-        traffic.join(timeout=15)
+        # Close first to unblock any in-flight Redis calls in the background thread.
         client.close()
+        traffic.join(timeout=15)
+        if traffic.is_alive():
+            sys.exit("Traffic thread did not stop within 15s")
 
     print(f"\n=== Scenario finished: {traffic.ops} operations, "
           f"{len(traffic.errors)} errors ===", flush=True)
