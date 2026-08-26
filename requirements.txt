@@ -1,0 +1,1 @@
+redis[circuit_breaker]>=8.1.0
